@@ -1,0 +1,602 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بدلات الخفارة</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f6f8;color:#1b1f24;font-size:15px}
+  header{background:#1f5f8b;color:#fff;padding:10px 18px;display:flex;gap:10px;align-items:center}
+  header h1{font-size:18px;margin:0 0 0 20px}
+  header button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:7px 16px;border-radius:6px;cursor:pointer;font:inherit}
+  header button.on{background:#fff;color:#1f5f8b;font-weight:bold}
+  main{padding:18px;max-width:1150px;margin:auto}
+  .tab{display:none}.tab.on{display:block}
+  .card{background:#fff;border:1px solid #d0d7de;border-radius:10px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:17px;color:#1f5f8b}
+  .card h3{margin:14px 0 8px;font-size:15px}
+  input,select{font:inherit;padding:6px 8px;border:1px solid #c5ccd3;border-radius:6px;background:#fff}
+  .b{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #1f5f8b;background:#1f5f8b;color:#fff;cursor:pointer}
+  .b.w{background:#fff;color:#1f5f8b}.b.r{background:#fff;color:#c62828;border-color:#c62828}.b.s{padding:3px 9px;font-size:13px}
+  .b.g{background:#2e7d32;border-color:#2e7d32}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  table.l{width:100%;border-collapse:collapse;font-size:14px}
+  table.l th,table.l td{border:1px solid #d0d7de;padding:6px 8px;text-align:right;vertical-align:top}
+  table.l th{background:#e8f1f8}
+  table.l tr.grp td{background:#fff7e0;font-weight:bold}
+  .duty{border:1px solid #b8c4cf;background:#fafcfe;border-radius:8px;padding:10px;margin-bottom:10px}
+  .duty .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .comp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 20px 6px 0}
+  .ex{color:#2e7d32;font-size:13px;margin-right:20px}
+  .muted{color:#666;font-size:13px}
+  .opt{display:inline-flex;gap:6px;align-items:center;border:1px solid #d0d7de;border-radius:8px;padding:5px 9px;margin:3px;cursor:pointer;font-size:14px}
+  .opt.picked{background:#e3f2e5;border-color:#2e7d32}
+  .opt.stale{background:#fff3cd;border-color:#e0a800}
+  .alert{border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:14px}
+  .alert.red{background:#fdecea;border:1px solid #c62828;color:#8e1c1c}
+  .alert.yel{background:#fff8e1;border:1px solid #e0a800}
+  .alert.inf{background:#eef5fb;border:1px solid #b6d0e6}
+  #toast{position:fixed;bottom:20px;left:20px;background:#222;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:60}
+  /* شاشة الدخول */
+  #login{position:fixed;inset:0;background:#f4f6f8;display:flex;align-items:center;justify-content:center;z-index:50}
+  #login .lbox{background:#fff;border:1px solid #d0d7de;border-radius:10px;padding:26px 32px;text-align:center;max-width:480px;line-height:1.8}
+  #login h2{color:#1f5f8b;margin:0 0 10px}
+  #login code{direction:ltr;display:inline-block;background:#eef1f4;padding:3px 8px;border-radius:4px;user-select:all;font-size:13px}
+  #uMail{margin-right:auto;font-size:13px;opacity:.9}
+  /* الورقة */
+  #sheets{display:flex;flex-direction:column;align-items:center;gap:20px}
+  .sheet{width:210mm;height:297mm;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:22mm 12mm 12mm;color:#000;font-family:Calibri,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16.5px}
+  .sh-t{text-align:center;font-size:20px;font-weight:bold;margin-bottom:8px}
+  .sh-tb{width:100%;border-collapse:collapse;table-layout:fixed}
+  .sh-tb th,.sh-tb td{border:1px solid #000;height:9.6mm;padding:0 4px;text-align:center}
+  .sh-f{display:flex;justify-content:space-between;margin-top:22mm;padding:0 6mm;font-weight:bold;font-size:18px}
+  .sh-cap{width:210mm;font-weight:bold;color:#1f5f8b;margin-bottom:-12px}
+  /* ملخص الشهر */
+  .mdoc{width:210mm;margin:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:14mm 12mm;color:#000;font-family:Calibri,"Segoe UI",Tahoma,Arial,sans-serif;font-size:14px}
+  .mdoc h1{text-align:center;font-size:18px;margin:0 0 14px}
+  .pblock{break-inside:avoid;margin-bottom:9mm}
+  .pblock .ph{display:flex;justify-content:space-between;font-weight:bold;border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:5px;font-size:15px}
+  .mt{width:100%;border-collapse:collapse}
+  .mt th,.mt td{border:1px solid #000;padding:5px;text-align:center}
+  .mt th{background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* تقويم أيام البدل لكل صيدلاني: أيام البدل بالأسود، وباقي الأيام بالأحمر */
+  .cal{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:5px}
+  .cal th,.cal td{border:1px solid #000;padding:3px 0;text-align:center;font-size:13px}
+  .cal td.no{color:#c00}
+  .cal td.yes{font-weight:bold;background:#d9f2d9}
+  .cal td.out{border:none}
+  .cal th,.cal td.yes{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cal-t{font-weight:bold;margin-top:6px;font-size:13.5px}
+  .mdoc.sep .pblock{break-after:page;margin-bottom:0}
+  .mdoc.sep .pblock:last-child{break-after:auto}
+  /* هامش الصفحة صفر حتى لا يطبع المتصفح التاريخ والعنوان ومسار الملف أعلى وأسفل الورقة */
+  @page{size:A4;margin:0}
+  .mwrap{width:100%;border-collapse:collapse}
+  .mwrap>thead td,.mwrap>tfoot td{height:0}
+  @media print{
+    body{background:#fff}.np{display:none!important}main{padding:0;max-width:none}
+    #sheets{display:block}
+    .sheet{box-shadow:none;break-after:page;height:296mm}
+    body.one .sheet:not(.pr){display:none}
+    body.onep #mDoc .pblock:not(.pr){display:none}
+    body.onep #mDoc .pblock.pr{break-after:auto}
+    .mdoc{width:auto;box-shadow:none;padding:0 12mm}
+    .mwrap>thead td,.mwrap>tfoot td{height:12mm}
+    .mdoc.sep .pblock{padding-top:12mm}   /* هامش علوي وسفلي يتكرر في كل صفحة من الملخص */
+  }
+</style>
+</head>
+<body>
+<header class="np">
+  <h1>بدلات الخفارة</h1>
+  <button data-t="make" class="on">إنشاء الأوراق</button>
+  <button data-t="ph">الصيادلة وخفاراتهم</button>
+  <button data-t="month">ملخص الشهر</button>
+  <span id="uMail"></span>
+  <button id="bOut" style="display:none">خروج</button>
+</header>
+<div id="login" class="np"><div class="lbox">
+  <h2>بدلات الخفارة</h2>
+  <p id="lMsg">جارٍ التحميل…</p>
+  <button class="b" id="bIn" style="display:none">تسجيل الدخول بحساب Google</button>
+</div></div>
+<main>
+
+<!-- ============ إنشاء الأوراق ============ -->
+<section class="tab on" id="t-make">
+  <div class="card np">
+    <h2>اختر الأسبوع (من الجمعة إلى الخميس)</h2>
+    <div class="row">
+      <button class="b w" id="wPrev">→ الأسبوع السابق</button>
+      <input type="date" id="wDate">
+      <button class="b w" id="wNext">الأسبوع التالي ←</button>
+      <b id="wLbl"></b>
+    </div>
+    <div id="alerts"></div>
+    <div id="list"></div>
+    <div class="row" id="btns" style="margin-top:12px"></div>
+  </div>
+  <div class="card np">
+    <h2>إضافة خفارة يدوية إلى ورقة</h2>
+    <div class="row">
+      <select id="mnSheet"></select>
+      <input id="mnName" list="phNames" placeholder="الاسم" style="width:230px">
+      <datalist id="phNames"></datalist>
+      <input id="mnFp" placeholder="رقم البصمة" style="width:130px">
+    </div>
+    <div class="row">
+      <label>تاريخ الخفارة:</label><input type="date" id="mnDate">
+      <select id="mnShift"><option value="L">ليلي</option><option value="E">مسائي</option><option value="M">صباحي</option></select>
+      <label>تاريخ البدل:</label><input type="date" id="mnComp">
+      <button class="b g" id="mnAdd">+ إضافة إلى الورقة</button>
+    </div>
+    <div id="mnList"></div>
+  </div>
+  <div id="sheets"></div>
+</section>
+
+<!-- ============ ملخص الشهر ============ -->
+<section class="tab" id="t-month">
+  <div class="card np">
+    <h2>ملخص خفارات وبدلات الشهر</h2>
+    <div class="row">
+      <label>الشهر:</label><input type="month" id="mMonth">
+      <label><input type="checkbox" id="mSep"> كل صيدلاني في صفحة مستقلة</label>
+      <button class="b" onclick="window.print()">PDF ملخص الشهر</button>
+    </div>
+    <p class="muted">يجمع كل الخفارات التي اخترتها في صفحة «إنشاء الأوراق» خلال هذا الشهر (حسب تاريخ الخفارة) مع أيام بدلها، لكل صيدلاني.</p>
+  </div>
+  <div id="mDoc"></div>
+</section>
+
+<!-- ============ الصيادلة ============ -->
+<section class="tab" id="t-ph">
+  <div class="card np">
+    <h2 id="fTitle">إضافة صيدلاني</h2>
+    <div class="row">
+      <input id="fName" placeholder="اسم الصيدلاني" style="width:300px">
+      <input id="fFp" placeholder="رقم البصمة" style="width:160px">
+    </div>
+    <h3>كل خفاراته المحتملة وبدلاتها <span class="muted">(أضف كل الخفارات التي قد تصادفه، وتختار كل أسبوع ما صادف منها)</span></h3>
+    <div id="fDuties"></div>
+    <div class="row">
+      <button class="b w" id="fAdd">+ إضافة خفارة أخرى لنفس الصيدلاني</button>
+    </div>
+    <div class="row" style="border-top:1px solid #e1e5ea;padding-top:12px">
+      <button class="b g" id="fSave">💾 حفظ الصيدلاني مع كل خفاراته</button>
+      <button class="b w" id="fCancel" style="display:none">إلغاء</button>
+    </div>
+  </div>
+  <div class="card np"><h2>الصيادلة</h2><div id="phList"></div></div>
+  <div class="card np">
+    <h2>نسخة احتياطية</h2>
+    <div class="row">
+      <button class="b w" id="bkE">تصدير</button>
+      <label class="b w">استيراد<input type="file" id="bkI" accept=".json" hidden></label>
+    </div>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+const TITLE='استراحة خفارات وحدة الصيدلة السريرية - ردهة الباطنية';
+const SIGS=['مسؤول الوحدة','مسؤول الشعبة','مسؤول القسم الفني'];
+const ROWS=20;
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const ORDER=[5,6,0,1,2,3,4];                 // الأسبوع يبدأ من الجمعة
+const MON_GROUP=[5,6,0,1];                   // خفارات الجمعة-الاثنين تُسلَّم الاثنين، والباقي الخميس
+const SHIFTS={M:{n:'صباحي',m:'ص',o:0},E:{n:'مسائي',m:'م',o:1},L:{n:'ليلي',m:'',o:2}};
+const KEY='dutySimple.v1';
+
+// البيانات تُحمَّل من Firestore (انظر قسم Firebase في آخر الملف)
+let ph=[];
+// تحويل البيانات القديمة (أيام بدل كأرقام) إلى الشكل الجديد
+const fixComps=list=>list.forEach(p=>(p.duties||[]).forEach(d=>d.comps=(d.comps||[]).map(c=>typeof c==='number'?{w:c,skip:0}:c)));
+const save=()=>queueSync();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2500);}
+
+/* التواريخ */
+const P=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const ISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const dm=d=>d.getDate()+'/'+(d.getMonth()+1);
+const fri=d=>add(d,-((d.getDay()-5+7)%7));                 // جمعة بداية الأسبوع
+const dutyDate=(ws,day)=>add(ws,(day-5+7)%7);
+const dutyTxt=(d,shift)=>(WD[d.getDay()]+' ('+dm(d)+') '+SHIFTS[shift].m).trim();
+const compTxt=d=>WD[d.getDay()]+' ('+dm(d)+')';
+// البدل = أول يوم مطابق بعد الخفارة، أو الذي بعده إذا اخترت «تخطي الأقرب»
+function comps(date,du){return du.comps.map(c=>{let x=add(date,1);while(x.getDay()!==c.w)x=add(x,1);return add(x,7*(c.skip||0));}).sort((a,b)=>a-b);}
+
+/* التبويب */
+document.querySelectorAll('header button[data-t]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('header button[data-t]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t));
+  ({make:renderMake,ph:renderPh,month:renderMonth})[b.dataset.t]();
+});
+
+/* ================= الصيادلة ================= */
+let edit=null,fd=[];
+const dayOpts=sel=>ORDER.map(k=>`<option value="${k}" ${sel===k?'selected':''}>${WD[k]}</option>`).join('');
+function example(d){
+  if(!d.comps.length)return '';
+  const date=dutyDate(fri(new Date()),d.day);
+  return 'مثال هذا الأسبوع: خفارة '+dutyTxt(date,d.shift)+' ← البدل: '+comps(date,d).map(compTxt).join('، ');
+}
+function drawF(){
+  $('fDuties').innerHTML=fd.map((d,i)=>`<div class="duty">
+    <div class="head"><b>الخفارة ${i+1}:</b>
+      <select onchange="fd[${i}].day=+this.value;drawF()">${dayOpts(d.day)}</select>
+      <select onchange="fd[${i}].shift=this.value;drawF()">${Object.entries(SHIFTS).map(([k,s])=>`<option value="${k}" ${d.shift===k?'selected':''}>${s.n}</option>`).join('')}</select>
+      <button class="b r s" onclick="fd.splice(${i},1);drawF()">حذف هذه الخفارة</button></div>
+    ${d.comps.map((c,j)=>`<div class="comp">البدل ${j+1}:
+      <select onchange="fd[${i}].comps[${j}].w=+this.value;drawF()">${dayOpts(c.w)}</select>
+      <select onchange="fd[${i}].comps[${j}].skip=+this.value;drawF()">
+        <option value="0" ${!c.skip?'selected':''}>أول ${WD[c.w]} بعد الخفارة</option>
+        <option value="1" ${c.skip?'selected':''}>${WD[c.w]} الذي بعده (تخطّي الأقرب)</option></select>
+      <button class="b r s" onclick="fd[${i}].comps.splice(${j},1);drawF()">×</button></div>`).join('')}
+    <div class="comp">${d.comps.length<3?`<button class="b w s" onclick="addComp(${i})">+ إضافة يوم بدل</button>`:''}</div>
+    <div class="ex">${example(d)}</div></div>`).join('')||'<p class="muted">لا توجد خفارات. اضغط «إضافة خفارة».</p>';
+}
+function addComp(i){const d=fd[i];const used=d.comps.map(c=>c.w);let w=(d.day+1)%7;while(used.includes(w)&&used.length<7)w=(w+1)%7;d.comps.push({w,skip:0});drawF();}
+function renderPh(){
+  const p=edit&&ph.find(x=>x.id===edit);
+  $('fTitle').textContent=p?'تعديل: '+p.name:'إضافة صيدلاني';
+  $('fName').value=p?p.name:'';$('fFp').value=p?p.fp:'';
+  fd=p?JSON.parse(JSON.stringify(p.duties)):[{day:5,shift:'E',comps:[]}];
+  $('fCancel').style.display=p?'':'none';drawF();
+  renderPhList();
+}
+function renderPhList(){
+  const list=[...ph].sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  $('phList').innerHTML=list.length?`<table class="l"><tr><th>الاسم</th><th>رقم البصمة</th><th>الخفارات الثابتة ← البدلات</th><th></th></tr>`+
+    list.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.fp)}</td><td>${sortDuties(p.duties).map(d=>`<b>${WD[d.day]} ${SHIFTS[d.shift].n}</b> ← ${d.comps.map(c=>WD[c.w]+(c.skip?' (الذي بعده)':'')).join('، ')}`).join('<br>')}</td>
+    <td><button class="b w s" onclick="edit='${p.id}';renderPh();scrollTo(0,0)">تعديل</button> <button class="b r s" onclick="delPh('${p.id}')">حذف</button></td></tr>`).join('')+'</table>':'<p class="muted">لا يوجد صيادلة بعد.</p>';
+}
+const sortDuties=ds=>[...ds].sort((a,b)=>ORDER.indexOf(a.day)-ORDER.indexOf(b.day)||SHIFTS[a.shift].o-SHIFTS[b.shift].o);
+$('fAdd').onclick=()=>{const last=fd[fd.length-1];fd.push({day:last?last.day:5,shift:'L',comps:[]});drawF();};
+$('fCancel').onclick=()=>{edit=null;renderPh();};
+$('fSave').onclick=()=>{
+  const name=$('fName').value.trim(),fp=$('fFp').value.trim();
+  if(!name||!fp)return toast('أدخل الاسم ورقم البصمة');
+  if(!fd.length)return toast('أضف خفارة واحدة على الأقل');
+  if(fd.some(d=>!d.comps.length))return toast('أضف يوم بدل واحد على الأقل لكل خفارة');
+  if(new Set(fd.map(d=>d.day+d.shift)).size!==fd.length)return toast('توجد خفارة مكررة (نفس اليوم ونفس النوع)');
+  const o={name,fp,duties:sortDuties(fd)};
+  if(edit)Object.assign(ph.find(x=>x.id===edit),o);else ph.push({id:uid(),...o});
+  save();edit=null;renderPh();toast('تم حفظ '+name);
+};
+function delPh(id){if(confirm('حذف هذا الصيدلاني؟')){ph=ph.filter(p=>p.id!==id);save();renderPh();}}
+$('bkE').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({ph,sel,snap,manual})],{type:'application/json'}));a.download='نسخة_بدلات_الخفارة_'+ISO(new Date())+'.json';a.click();};
+$('bkI').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{let d=JSON.parse(t);if(Array.isArray(d))d={ph:d,sel:{}};if(!Array.isArray(d.ph))throw 0;
+  if(confirm('استبدال كل البيانات الحالية بالنسخة المستوردة؟')){d.ph.forEach(p=>p.duties.forEach(x=>x.comps=x.comps.map(c=>typeof c==='number'?{w:c,skip:0}:c)));
+    ph=d.ph;sel=d.sel||{};snap=d.snap||{};manual=d.manual||{};ensureSnaps();save();renderPh();toast('تم الاستيراد');}}catch(x){toast('ملف غير صالح');}});e.target.value='';};
+
+/* ================= إنشاء الأوراق ================= */
+let ws,items=[];
+// اختيارات كل أسبوع محفوظة: { 'YYYY-MM-DD (الجمعة)': ['pid|يومنوع', ...] }
+const SKEY='dutySel.v1';
+let sel={};
+const saveSelRaw=()=>queueSync();
+/* نسخة ثابتة من كل خفارة مختارة (الاسم، البصمة، التاريخ، البدلات) حتى لا تضيع أو تتغير
+   إذا عُدِّل الصيدلاني أو حُذف لاحقاً: { wk: { key: {pid,name,fp,shift,date,comps:[ISO]} } } */
+const NKEY='dutySnap.v1';
+let snap={};
+const saveSnap=()=>queueSync();
+function resolve(key){const[pid,ds]=key.split('|');const p=ph.find(x=>x.id===pid);const du=p&&p.duties.find(d=>d.day+d.shift===ds);return du?{p,du}:null;}
+function mkSnap(p,du,w){const date=dutyDate(w,du.day);return{pid:p.id,name:p.name,fp:p.fp,shift:du.shift,date:ISO(date),comps:comps(date,du).map(ISO)};}
+function ensureSnaps(){let ch=false;
+  Object.entries(sel).forEach(([wk,keys])=>keys.forEach(key=>{if(snap[wk]&&snap[wk][key])return;const r=resolve(key);if(!r)return;(snap[wk]=snap[wk]||{})[key]=mkSnap(r.p,r.du,P(wk));ch=true;}));
+  if(ch)saveSnap();}
+function selEntries(){const out=[];Object.entries(sel).forEach(([wk,keys])=>keys.forEach(key=>{const s=snap[wk]&&snap[wk][key];if(s)out.push({wk,key,...s});}));return out;}
+function setSel(wk,key,on){
+  let a=sel[wk]||[];a=a.filter(k=>k!==key);if(on)a.push(key);
+  if(a.length)sel[wk]=a;else delete sel[wk];
+  if(!on&&snap[wk]){delete snap[wk][key];if(!Object.keys(snap[wk]).length)delete snap[wk];}
+  saveSelRaw();ensureSnaps();saveSnap();
+}
+function tog(i,el){const it=items[i];
+  if(!el.checked&&!confirm('إلغاء اختيار هذه الخفارة؟ ستُحذف مع بدلاتها من الأوراق.')){el.checked=true;return;}
+  setSel(ISO(ws),it.key,el.checked);renderMake();}
+function refreshSnap(i){const it=items[i];(snap[ISO(ws)]=snap[ISO(ws)]||{})[it.key]=mkSnap(it.p,it.du,ws);saveSnap();renderMake();toast('تم تحديث البدلات حسب القاعدة الحالية');}
+function removeOrphan(key){if(!confirm('حذف هذه الخفارة من أوراق هذا الأسبوع؟'))return;setSel(ISO(ws),key,false);renderMake();}
+function copyPrev(){const prev=sel[ISO(add(ws,-7))];if(!prev)return toast('لا توجد اختيارات في الأسبوع السابق');
+  const cur=new Set(sel[ISO(ws)]||[]);prev.forEach(k=>{if(resolve(k))cur.add(k);});sel[ISO(ws)]=[...cur];saveSelRaw();ensureSnaps();renderMake();toast('تم نسخ اختيارات الأسبوع السابق');}
+function clearSel(){if(!confirm('مسح كل اختيارات هذا الأسبوع؟'))return;delete sel[ISO(ws)];delete snap[ISO(ws)];saveSelRaw();saveSnap();renderMake();}
+function setWeek(d){ws=fri(d);$('wDate').value=ISO(ws);renderMake();}
+$('wPrev').onclick=()=>setWeek(add(ws,-7));
+$('wNext').onclick=()=>setWeek(add(ws,7));
+$('wDate').onchange=()=>$('wDate').value&&setWeek(P($('wDate').value));
+const groups=()=>[{name:'تسليم يوم الاثنين',sub:add(ws,3),mon:true},{name:'تسليم يوم الخميس',sub:add(ws,6),mon:false}];
+function renderMake(){
+  const we=add(ws,6);
+  $('wLbl').textContent=`من الجمعة ${dm(ws)} إلى الخميس ${dm(we)}/${we.getFullYear()}`;
+  items=[];
+  const wk=ISO(ws),chosen=new Set(sel[wk]||[]),sn=snap[wk]||{};
+  ph.forEach(p=>p.duties.forEach(du=>{const date=dutyDate(ws,du.day),key=p.id+'|'+du.day+du.shift;
+    const cs=comps(date,du),on=chosen.has(key),s=on&&sn[key];
+    const stale=!!s&&(s.comps.join()!==cs.map(ISO).join()||s.name!==p.name||s.fp!==p.fp);
+    items.push({p,du,date,key,cs:s?s.comps.map(P):cs,on,stale});}));
+  items.sort((a,b)=>a.date-b.date||SHIFTS[a.du.shift].o-SHIFTS[b.du.shift].o||a.p.name.localeCompare(b.p.name,'ar'));
+  renderAlerts();
+  if(!items.length){$('list').innerHTML='<p class="muted">أضف الصيادلة وخفاراتهم أولاً من صفحة «الصيادلة وخفاراتهم».</p>';drawSheets();return;}
+  // جدول: كل صيدلاني في سطر، وخفاراته المحتملة كخيارات أختار منها ما صادف هذا الأسبوع
+  let h=`<p class="muted">اختر لكل صيدلاني الخفارات التي صادفت هذا الأسبوع فقط. يظهر بجانب كل خفارة تاريخها وأيام بدلها.</p>
+    <div class="row"><button class="b w s" onclick="copyPrev()">نسخ اختيارات الأسبوع السابق</button><button class="b r s" onclick="clearSel()">مسح اختيارات هذا الأسبوع</button></div>
+    <table class="l"><tr><th style="width:22%">الاسم</th><th>الخفارات (اختر ما صادف هذا الأسبوع)</th></tr>`;
+  [...ph].sort((a,b)=>a.name.localeCompare(b.name,'ar')).forEach(p=>{
+    h+=`<tr><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.fp)}</span></td><td>`+
+      items.map((it,i)=>it.p!==p?'':`<label class="opt ${it.stale?'stale':it.on?'picked':''}"><input type="checkbox" ${it.on?'checked':''} onchange="tog(${i},this)">
+        <b>${dutyTxt(it.date,it.du.shift)}</b> ← ${it.cs.map(compTxt).join('، ')}
+        ${it.stale?`<button class="b w s" onclick="event.preventDefault();refreshSnap(${i})" title="البيانات المحفوظة تختلف عن بيانات الصيدلاني الحالية">⚠ تحديث</button>`:''}</label>`).join('')+`</td></tr>`;
+  });
+  $('list').innerHTML=h+'</table>';
+  drawSheets();
+}
+/* تنبيهات حتى لا تُنسى أي خفارة أو بدل */
+function renderAlerts(){
+  const wk=ISO(ws),out=[];
+  // 1) خفارات مختارة لم تعد موجودة في قائمة الصيدلاني (حُذفت أو عُدِّلت) — تبقى في الأوراق
+  const live=new Set(items.map(i=>i.key));
+  const orph=(sel[wk]||[]).filter(k=>!live.has(k)).map(k=>({k,s:snap[wk]&&snap[wk][k]})).filter(o=>o.s);
+  if(orph.length)out.push(`<div class="alert red"><b>خفارات مختارة لم تعد في قائمة الصيدلاني (حُذفت أو تغيّر يومها/نوعها)، وما زالت تُطبع في الأوراق:</b><br>`+
+    orph.map(o=>`${esc(o.s.name)} — ${dutyTxt(P(o.s.date),o.s.shift)} ← ${o.s.comps.map(c=>compTxt(P(c))).join('، ')} <button class="b r s" onclick="removeOrphan('${o.k}')">حذف</button>`).join('<br>')+`</div>`);
+  // 2) بدلات محفوظة تختلف عن القاعدة الحالية
+  const st=items.filter(i=>i.stale);
+  if(st.length)out.push(`<div class="alert yel">⚠ ${st.length} خفارة بدلاتها المحفوظة تختلف عن قاعدة الصيدلاني الحالية (معلَّمة بالأصفر). اضغط «تحديث» إن أردت اعتماد القاعدة الجديدة.</div>`);
+  // 3) أسابيع سابقة بدون أي اختيار
+  const wks=Object.keys(sel).sort();
+  if(wks.length&&wks[0]<wk){const miss=[];for(let d=P(wks[0]);d<ws;d=add(d,7))if(!sel[ISO(d)])miss.push(d);
+    if(miss.length)out.push(`<div class="alert red">⚠ أسابيع سابقة لم تُختر فيها أي خفارة: ${miss.slice(-8).map(d=>`<a href="#" onclick="setWeek(P('${ISO(d)}'));return false">الجمعة ${dm(d)}</a>`).join('، ')}${miss.length>8?' …':''}</div>`);}
+  // 4) ملخص هذا الأسبوع + صيادلة بلا خفارة + بدلات تنتقل لأوراق لاحقة
+  const mine=selEntries().filter(e=>e.wk===wk);
+  const nC=mine.reduce((s,e)=>s+e.comps.length,0);
+  const subs=new Set(sheetDates().map(ISO));let later=0;
+  mine.forEach(e=>{let slot=add(P(e.wk),MON_GROUP.includes(P(e.date).getDay())?3:6);e.comps.forEach((c,k)=>{if(k)slot=nextSlot(slot);if(!subs.has(ISO(slot)))later++;});});
+  const none=ph.filter(p=>!mine.some(e=>e.pid===p.id)).map(p=>esc(p.name));
+  out.push(`<div class="alert inf">هذا الأسبوع: <b>${mine.length}</b> خفارة مختارة و<b>${nC}</b> يوم بدل.${later?` منها <b>${later}</b> بدل يظهر في أوراق الأسبوع التالي.`:''}${none.length?`<br>صيادلة بلا خفارة مختارة هذا الأسبوع: ${none.join('، ')}`:''}</div>`);
+  $('alerts').innerHTML=out.join('');
+}
+/* توزيع البدلات على أوراق التسليم:
+   البدل الأول يذهب لورقة مجموعة الخفارة (الجمعة-الاثنين ← اثنين نفس الأسبوع، الثلاثاء-الخميس ← خميس نفس الأسبوع)
+   وكل بدل بعده ينتقل لورقة التسليم التالية (اثنين ← خميس ← اثنين ...). */
+const nextSlot=s=>add(s,s.getDay()===1?3:4);
+/* الخفارات اليدوية: { ISO تاريخ التسليم: [{id,name,fp,date:ISO,shift,comp:ISO}] } */
+const MKEY='dutyManual.v1';
+let manual={};
+const saveManual=()=>queueSync();
+const sheetDates=()=>[add(ws,3),add(ws,6),add(ws,10)];
+function renderManual(){
+  const subs=sheetDates(),cur=$('mnSheet').value;
+  $('mnSheet').innerHTML=subs.map((s,i)=>`<option value="${ISO(s)}">الورقة ${i+1} — تسليم ${WD[s.getDay()]} ${dm(s)}</option>`).join('');
+  if(subs.some(s=>ISO(s)===cur))$('mnSheet').value=cur;
+  $('phNames').innerHTML=ph.map(p=>`<option value="${esc(p.name)}">`).join('');
+  const rows=subs.flatMap((s,i)=>(manual[ISO(s)]||[]).map(m=>({m,i,k:ISO(s)})));
+  $('mnList').innerHTML=rows.length?`<table class="l"><tr><th>الورقة</th><th>الاسم</th><th>البصمة</th><th>الخفارة</th><th>البدل</th><th></th></tr>`+
+    rows.map(({m,i,k})=>`<tr><td>${i+1}</td><td>${esc(m.name)}</td><td>${esc(m.fp)}</td><td>${dutyTxt(P(m.date),m.shift)}</td><td>${compTxt(P(m.comp))}</td>
+    <td><button class="b r s" onclick="delManual('${k}','${m.id}')">حذف</button></td></tr>`).join('')+'</table>':'<p class="muted">لا توجد خفارات يدوية في أوراق هذا الأسبوع.</p>';
+}
+$('mnName').oninput=()=>{const p=ph.find(x=>x.name===$('mnName').value.trim());if(p)$('mnFp').value=p.fp;};
+$('mnAdd').onclick=()=>{
+  const k=$('mnSheet').value,name=$('mnName').value.trim(),fp=$('mnFp').value.trim(),date=$('mnDate').value,comp=$('mnComp').value;
+  if(!name||!fp||!date||!comp)return toast('أكمل الاسم والبصمة وتاريخ الخفارة وتاريخ البدل');
+  if(comp<=date&&!confirm('تاريخ البدل ليس بعد تاريخ الخفارة. إضافة على أي حال؟'))return;
+  (manual[k]=manual[k]||[]).push({id:uid(),name,fp,date,shift:$('mnShift').value,comp});
+  saveManual();$('mnName').value='';$('mnFp').value='';$('mnDate').value='';$('mnComp').value='';
+  drawSheets();toast('تمت الإضافة إلى الورقة');
+};
+function delManual(k,id){manual[k]=(manual[k]||[]).filter(m=>m.id!==id);if(!manual[k].length)delete manual[k];saveManual();drawSheets();}
+function allEntries(){
+  const out={};  // ISO تاريخ التسليم -> [{p,du,date,c}]
+  Object.entries(manual).forEach(([k,list])=>list.forEach(m=>(out[k]=out[k]||[]).push({p:{name:m.name,fp:m.fp},du:{shift:m.shift},date:P(m.date),c:P(m.comp)})));
+  selEntries().forEach(e=>{const date=P(e.date);let slot=add(P(e.wk),MON_GROUP.includes(date.getDay())?3:6);
+    e.comps.forEach((c,k)=>{if(k)slot=nextSlot(slot);(out[ISO(slot)]=out[ISO(slot)]||[]).push({p:{name:e.name,fp:e.fp},du:{shift:e.shift},date,c:P(c)});});});
+  return out;
+}
+function drawSheets(){
+  const all=allEntries();
+  const subs=sheetDates();   // الاثنين، الخميس، الاثنين التالي
+  renderManual();
+  const pages=[];
+  subs.forEach((s,si)=>{
+    const rows=(all[ISO(s)]||[]).sort((a,b)=>a.date-b.date||SHIFTS[a.du.shift].o-SHIFTS[b.du.shift].o||a.p.name.localeCompare(b.p.name,'ar'));
+    for(let i=0;i<Math.max(rows.length,1);i+=ROWS)pages.push({si,s,rows:rows.slice(i,i+ROWS),empty:!rows.length});
+  });
+  $('sheets').innerHTML=pages.map((pg,pi)=>{
+    let body='';for(let r=0;r<ROWS;r++){const it=pg.rows[r];
+      body+=`<tr><td>${r+1}</td><td>${it?esc(it.p.name):''}</td><td>${it?dutyTxt(it.date,it.du.shift):''}</td><td>${it?compTxt(it.c):''}</td><td>${it?esc(it.p.fp):''}</td></tr>`;}
+    return `<div class="sh-cap np">الورقة ${pg.si+1} — تسليم ${WD[pg.s.getDay()]} ${dm(pg.s)}${pg.si===2?' (يكمل عليها الأسبوع التالي)':''}${pg.empty?' — فارغة':''}</div>
+      <div class="sheet" data-i="${pi}" data-si="${pg.si}"><div class="sh-t">${TITLE}</div>
+      <table class="sh-tb"><colgroup><col style="width:9mm"><col style="width:32%"><col><col><col style="width:15%"></colgroup>
+      <tr><th>ت</th><th>الاسم</th><th>تاريخ الخفارة</th><th>تاريخ بدل الخفارة</th><th>رقم البصمة</th></tr>${body}</table>
+      <div class="sh-f">${SIGS.map(s=>`<div>${s}</div>`).join('')}</div></div>`;}).join('');
+  $('btns').innerHTML=subs.map((s,si)=>`<button class="b" onclick="printS(${si})">PDF الورقة ${si+1} (${WD[s.getDay()]} ${dm(s)})</button>`).join('');
+}
+function printS(si){
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('pr',+s.dataset.si===si));
+  document.body.classList.add('one');window.print();document.body.classList.remove('one');
+}
+function printP(idx){
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('pr',!idx||idx.includes(+s.dataset.i)));
+  document.body.classList.toggle('one',!!idx);window.print();document.body.classList.remove('one');
+}
+
+/* ================= ملخص الشهر ================= */
+const MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+$('mMonth').onchange=renderMonth;$('mSep').onchange=renderMonth;
+/* تقويم بالتسلسل من أول يوم في الشهر إلى آخره (ويمتد إلى آخر بدل إن وقع في الشهر التالي)،
+   مرتّب على أسابيع تبدأ بالجمعة: يوم البدل بالأسود على خلفية خضراء، واليوم بلا بدل بالأحمر */
+function compCal(cs,y,m){
+  const set=new Set(cs.map(ISO));
+  const start=new Date(y,m-1,1);
+  let end=new Date(y,m,0);
+  cs.forEach(c=>{if(c>end)end=c;});
+  const cells=[];
+  for(let i=0;i<ORDER.indexOf(start.getDay());i++)cells.push('<td class="out"></td>');
+  for(let d=start;d<=end;d=add(d,1)){const yes=set.has(ISO(d));
+    cells.push(`<td class="${yes?'yes':'no'}" title="${yes?'بدل':'لا يوجد بدل — دوام'}">${WD[d.getDay()]}<br>${dm(d)}</td>`);}
+  while(cells.length%7)cells.push('<td class="out"></td>');
+  let rows='';for(let i=0;i<cells.length;i+=7)rows+='<tr>'+cells.slice(i,i+7).join('')+'</tr>';
+  const nNo=cells.filter(c=>c.includes('class="no"')).length;
+  return `<div class="cal-t">الأيام بالتسلسل — الأخضر: يوم بدل (${set.size})، الأحمر: لا يوجد بدل ومطالب بالدوام (${nNo})</div>
+    <table class="cal">${rows}</table>`;
+}
+// طباعة جدول صيدلاني واحد فقط (احفظ كـ PDF من نافذة الطباعة)
+function printPerson(pid){
+  document.querySelectorAll('#mDoc .pblock').forEach(b=>b.classList.toggle('pr',b.dataset.pid===pid));
+  document.body.classList.add('onep');window.print();document.body.classList.remove('onep');
+}
+function renderMonth(){
+  if(!$('mMonth').value)$('mMonth').value=ISO(new Date()).slice(0,7);
+  const [y,m]=$('mMonth').value.split('-').map(Number),m2=m,sep=$('mSep').checked;
+  const by={};   // pid -> [{date,du,cs}]
+  const extra=[];
+  selEntries().forEach(e=>{const date=P(e.date);if(date.getFullYear()!==y||date.getMonth()+1!==m)return;
+    let p=ph.find(x=>x.id===e.pid);
+    if(!p){p=extra.find(x=>x.id===e.pid);if(!p){p={id:e.pid,name:e.name,fp:e.fp};extra.push(p);}}
+    (by[p.id]=by[p.id]||[]).push({date,du:{shift:e.shift},cs:e.comps.map(P)});});
+  // الخفارات اليدوية: تُربط بالصيدلاني عن طريق رقم البصمة، وإلا تظهر باسمها
+  Object.values(manual).flat().forEach(m=>{const date=P(m.date);if(date.getFullYear()!==y||date.getMonth()+1!==m2)return;
+    let p=ph.find(x=>x.fp===m.fp);
+    if(!p){p=extra.find(x=>x.fp===m.fp&&x.name===m.name);if(!p){p={id:'m'+uid(),name:m.name,fp:m.fp};extra.push(p);}}
+    (by[p.id]=by[p.id]||[]).push({date,du:{shift:m.shift},cs:[P(m.comp)]});});
+  const list=[...ph,...extra].filter(p=>by[p.id]).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  if(!list.length){$('mDoc').innerHTML='<p class="muted np">لا توجد خفارات مختارة في هذا الشهر.</p>';return;}
+  $('mDoc').innerHTML=`<div class="mdoc ${sep?'sep':''}">${sep?'':'<table class="mwrap"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>'}<h1>خفارات وبدلات وحدة الصيدلة السريرية - ردهة الباطنية — شهر ${MONTHS[m-1]} ${y}</h1>`+
+    list.map(p=>{const rs=by[p.id].sort((a,b)=>a.date-b.date||SHIFTS[a.du.shift].o-SHIFTS[b.du.shift].o);
+      const nc=rs.reduce((s,r)=>s+r.cs.length,0);
+      return `<div class="pblock" data-pid="${esc(p.id)}"><div class="row np" style="margin:0 0 4px"><button class="b s" onclick="printPerson('${esc(p.id)}')">PDF هذا الصيدلاني فقط</button></div><div class="ph"><span>${esc(p.name)}</span><span>رقم البصمة: ${esc(p.fp)}</span><span>الخفارات: ${rs.length} — أيام البدل: ${nc}</span></div>
+        <table class="mt"><tr><th style="width:9mm">ت</th><th>تاريخ الخفارة</th><th>تاريخ بدل الخفارة</th></tr>
+        ${rs.map((r,i)=>`<tr><td>${i+1}</td><td>${dutyTxt(r.date,r.du.shift)}</td><td>${r.cs.map(compTxt).join('، ')}</td></tr>`).join('')}</table>
+        ${compCal(rs.flatMap(r=>r.cs),y,m)}</div>`;}).join('')+(sep?'':'</td></tr></tbody></table>')+'</div>';
+}
+
+/* ================= Firebase / Firestore =================
+   pharmacists/{pid}  : {name, fp, duties}
+   weeks/{wk}         : {sel, snap}       (wk = تاريخ الجمعة)
+   manual/{sheetDate} : {items}
+   members/{uid}      : {role}            (admin | editor | viewer) — يضاف يدوياً من Firebase Console */
+const firebaseConfig={
+  apiKey:"AIzaSyCOx-ZlfkxLovKrIDxfLh4dWkA1Dds1htY",
+  authDomain:"pharm-oncall.firebaseapp.com",
+  projectId:"pharm-oncall",
+  storageBucket:"pharm-oncall.firebasestorage.app",
+  messagingSenderId:"276826920232",
+  appId:"1:276826920232:web:ab7509a14b84a366e92c1d"
+};
+const FBV='10.12.2';
+const COLS=['pharmacists','weeks','manual'];
+let F,U,db,auth,ready=false,canEdit=false,pend=false,last={};
+
+// JSON بترتيب ثابت للمفاتيح، لمقارنة ما تغيّر فعلاً قبل الكتابة
+function stable(v){
+  if(Array.isArray(v))return '['+v.map(stable).join(',')+']';
+  if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}';
+  return JSON.stringify(v===undefined?null:v);
+}
+function docsNow(){
+  const o={};
+  ph.forEach(p=>o['pharmacists/'+p.id]={name:p.name,fp:p.fp,duties:p.duties});
+  new Set([...Object.keys(sel),...Object.keys(snap)]).forEach(wk=>o['weeks/'+wk]={sel:sel[wk]||[],snap:snap[wk]||{}});
+  Object.entries(manual).forEach(([k,v])=>{if(v&&v.length)o['manual/'+k]={items:v};});
+  return o;
+}
+// كل استدعاءات الحفظ في نفس اللحظة تُجمع في كتابة واحدة
+function queueSync(){
+  if(!ready||pend)return;
+  if(!canEdit){toast('صلاحيتك عرض فقط — لن تُحفظ التعديلات');return;}
+  pend=true;queueMicrotask(()=>{pend=false;sync();});
+}
+async function sync(){
+  const now=docsNow(),ops=[];
+  for(const [k,v] of Object.entries(now)){const j=stable(v);if(last[k]!==j){ops.push([k,v]);last[k]=j;}}
+  for(const k of Object.keys(last))if(!(k in now)){ops.push([k,null]);delete last[k];}
+  for(let i=0;i<ops.length;i+=450){
+    const b=F.writeBatch(db);
+    ops.slice(i,i+450).forEach(([k,v])=>v?b.set(F.doc(db,k),v):b.delete(F.doc(db,k)));
+    try{await b.commit();}
+    catch(e){console.error(e);toast(e.code==='permission-denied'?'ليست لديك صلاحية التعديل':'تعذّر الحفظ في Firebase: '+(e.code||e.message));}
+  }
+}
+const appliers={
+  pharmacists:m=>{ph=Object.entries(m).map(([id,v])=>({id,name:v.name,fp:v.fp,duties:v.duties||[]}));fixComps(ph);},
+  weeks:m=>{sel={};snap={};Object.entries(m).forEach(([wk,v])=>{
+    if(v.sel&&v.sel.length)sel[wk]=v.sel;
+    if(v.snap&&Object.keys(v.snap).length)snap[wk]=v.snap;});},
+  manual:m=>{manual={};Object.entries(m).forEach(([k,v])=>{if(v.items&&v.items.length)manual[k]=v.items;});}
+};
+function rerender(){
+  const t=document.querySelector('header button.on').dataset.t;
+  if(t==='make')renderMake();else if(t==='ph')renderPhList();else renderMonth();
+}
+// استماع مباشر: أي تعديل من جهاز آخر يظهر فوراً
+function listen(){
+  const got={};
+  COLS.forEach(col=>F.onSnapshot(F.collection(db,col),qs=>{
+    Object.keys(last).forEach(k=>{if(k.startsWith(col+'/'))delete last[k];});
+    const m={};
+    qs.docs.forEach(d=>{const v=d.data();m[d.id]=v;last[col+'/'+d.id]=stable(col==='pharmacists'?{name:v.name,fp:v.fp,duties:v.duties}:v);});
+    appliers[col](m);got[col]=true;
+    if(!ready){if(COLS.every(c=>got[c]))firstLoad();}else rerender();
+  },e=>{console.error(e);toast('تعذّرت قراءة البيانات: '+(e.code||e.message));}));
+}
+function firstLoad(){
+  ready=true;
+  // أول مرة: إذا كانت قاعدة البيانات فارغة وعلى هذا الجهاز بيانات قديمة، اعرض رفعها
+  const lp=JSON.parse(localStorage.getItem(KEY)||'[]');
+  if(canEdit&&!ph.length&&!Object.keys(sel).length&&!Object.keys(manual).length&&lp.length&&
+     confirm(`توجد بيانات محفوظة على هذا الجهاز (${lp.length} صيدلاني مع اختيارات الأسابيع). رفعها إلى Firebase؟`)){
+    fixComps(lp);ph=lp;
+    sel=JSON.parse(localStorage.getItem(SKEY)||'{}');
+    snap=JSON.parse(localStorage.getItem(NKEY)||'{}');
+    manual=JSON.parse(localStorage.getItem(MKEY)||'{}');
+    queueSync();toast('تم رفع البيانات إلى Firebase');
+  }
+  if(canEdit)ensureSnaps();
+  $('login').style.display='none';
+  setWeek(new Date());
+  if(!ph.length)setTimeout(()=>toast('ابدأ بإضافة الصيادلة من صفحة «الصيادلة وخفاراتهم»'),300);
+}
+function showLogin(msg,signedIn){
+  $('login').style.display='';
+  $('lMsg').innerHTML=msg;
+  $('bIn').style.display=signedIn?'none':'';
+  $('bOut').style.display=signedIn?'':'none';
+}
+$('bIn').onclick=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).catch(e=>{
+  console.error(e);
+  toast(e.code==='auth/operation-not-supported-in-this-environment'||e.code==='auth/unauthorized-domain'
+    ?'يجب فتح البرنامج من رابط الاستضافة (https) وليس من ملف على الجهاز':'تعذّر تسجيل الدخول: '+(e.code||e.message));
+});
+$('bOut').onclick=()=>U.signOut(auth).then(()=>location.reload());
+(async()=>{
+  try{
+    const base=`https://www.gstatic.com/firebasejs/${FBV}/`;
+    const [A,AU,FS]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+    U=AU;F=FS;
+    const app=A.initializeApp(firebaseConfig);
+    try{db=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});}
+    catch(e){db=F.getFirestore(app);}
+    auth=U.getAuth(app);
+  }catch(e){console.error(e);showLogin('تعذّر تحميل Firebase. تأكد من الاتصال بالإنترنت ثم أعد تحميل الصفحة.');return;}
+  U.onAuthStateChanged(auth,async u=>{
+    if(!u){showLogin(location.protocol==='file:'
+      ?'سجّل الدخول للمتابعة.<br><span class="muted">ملاحظة: تسجيل الدخول بـ Google يعمل فقط عند فتح البرنامج من رابط الاستضافة (https) أو localhost.</span>'
+      :'سجّل الدخول للمتابعة.');return;}
+    $('uMail').textContent=u.email||'';
+    $('bOut').style.display='';
+    let mem=null;
+    try{mem=await F.getDoc(F.doc(db,'members',u.uid));}catch(e){console.error(e);}
+    if(!mem||!mem.exists()){
+      showLogin(`حسابك (${esc(u.email)}) غير مضاف إلى المستخدمين المسموح لهم.<br>أرسل هذا الرمز إلى المسؤول ليضيفك:<br><code>${esc(u.uid)}</code>`,true);return;}
+    canEdit=['admin','editor'].includes(mem.data().role);
+    $('lMsg').textContent='جارٍ تحميل البيانات…';
+    listen();
+  });
+})();
+</script>
+</body>
+</html>
