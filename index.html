@@ -568,8 +568,18 @@ function showLogin(msg,signedIn){
 }
 $('bIn').onclick=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).catch(e=>{
   console.error(e);
-  toast(e.code==='auth/operation-not-supported-in-this-environment'||e.code==='auth/unauthorized-domain'
-    ?'يجب فتح البرنامج من رابط الاستضافة (https) وليس من ملف على الجهاز':'تعذّر تسجيل الدخول: '+(e.code||e.message));
+  const host=location.hostname;
+  let msg;
+  if(e.code==='auth/unauthorized-domain')
+    msg=`النطاق <code>${esc(host)}</code> غير مسموح له بتسجيل الدخول.<br>في Firebase Console افتح:<br><b>Authentication ← Settings ← Authorized domains ← Add domain</b><br>وأضف: <code>${esc(host)}</code><br>ثم أعد تحميل الصفحة.`;
+  else if(e.code==='auth/operation-not-allowed'||e.code==='auth/configuration-not-found')
+    msg='تسجيل الدخول بـ Google غير مفعّل.<br>في Firebase Console افتح:<br><b>Authentication ← Sign-in method ← Google ← Enable</b>';
+  else if(e.code==='auth/popup-blocked'){U.signInWithRedirect(auth,new U.GoogleAuthProvider());return;}
+  else if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;
+  else if(e.code==='auth/operation-not-supported-in-this-environment')
+    msg='يجب فتح البرنامج من رابط GitHub Pages (https) وليس من ملف على الجهاز.';
+  else msg='تعذّر تسجيل الدخول: <code>'+esc(e.code||e.message)+'</code>';
+  showLogin(msg);
 });
 $('bOut').onclick=()=>U.signOut(auth).then(()=>location.reload());
 (async()=>{
@@ -589,7 +599,10 @@ $('bOut').onclick=()=>U.signOut(auth).then(()=>location.reload());
     $('uMail').textContent=u.email||'';
     $('bOut').style.display='';
     let mem=null;
-    try{mem=await F.getDoc(F.doc(db,'members',u.uid));}catch(e){console.error(e);}
+    let memErr=null;
+    try{mem=await F.getDoc(F.doc(db,'members',u.uid));}catch(e){console.error(e);memErr=e;}
+    if(memErr&&memErr.code!=='permission-denied'){
+      showLogin(`تعذّر الاتصال بقاعدة البيانات: <code>${esc(memErr.code||memErr.message)}</code><br>تأكد أن Firestore Database منشأة في المشروع، وأن القواعد منشورة (Rules ← Publish).`,true);return;}
     if(!mem||!mem.exists()){
       showLogin(`حسابك (${esc(u.email)}) غير مضاف إلى المستخدمين المسموح لهم.<br>أرسل هذا الرمز إلى المسؤول ليضيفك:<br><code>${esc(u.uid)}</code>`,true);return;}
     canEdit=['admin','editor'].includes(mem.data().role);
